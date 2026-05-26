@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คลังของใช้ในบ้าน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset & Base ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #f7f6f3;
+  --surface:   #ffffff;
+  --border:    #e4e2db;
+  --border2:   #d0cec6;
+  --text:      #1a1917;
+  --muted:     #6b6960;
+  --faint:     #9b9890;
+  --accent:    #2d5a3d;
+  --accent2:   #4a8c5c;
+  --amber:     #b5600a;
+  --red:       #c0392b;
+  --blue:      #1a4f8a;
+  --mono:      "IBM Plex Mono", monospace;
+  --sans:      "Sarabun", sans-serif;
+  --radius:    10px;
+  --radius-lg: 16px;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─── Layout ─── */
+.app-wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+
+/* ─── Header ─── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header-left h1 { font-size: 20px; font-weight: 600; letter-spacing: -.3px; }
+.header-left p  { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.header-right   { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ─── Connection bar ─── */
+.conn-bar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.conn-bar label { font-size: 12px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 3px; }
+.conn-bar input { font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; width: 420px; max-width: 100%; font-family: var(--mono); background: var(--bg); color: var(--text); }
+.conn-bar input:focus { outline: none; border-color: var(--accent2); }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border);
+}
+.status-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+.pill-ok   { background: #edf7f0; border-color: #b8dfc6; color: var(--accent);  }
+.pill-ok   .dot { background: var(--accent2); }
+.pill-err  { background: #fdf0ee; border-color: #f0c4bd; color: var(--red);    }
+.pill-err  .dot { background: var(--red); }
+.pill-wait { background: #fdf8ed; border-color: #f5ddb0; color: var(--amber);  }
+.pill-wait .dot { background: var(--amber); animation: blink .9s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ─── Tabs ─── */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.tab-btn {
+  padding: 9px 18px; font-size: 14px; font-family: var(--sans);
+  border: none; background: none; cursor: pointer; color: var(--muted);
+  border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 6px 6px 0 0;
+  transition: color .15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab-page { display: none; }
+.tab-page.active { display: block; }
+
+/* ─── Metric cards ─── */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 20px; }
+.metric  { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.metric-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+.metric-value { font-size: 28px; font-weight: 600; line-height: 1; font-family: var(--mono); }
+.metric-sub   { font-size: 12px; color: var(--faint); margin-top: 4px; }
+.mv-green  { color: var(--accent2); }
+.mv-amber  { color: var(--amber); }
+.mv-red    { color: var(--red); }
+.mv-blue   { color: var(--blue); }
+
+/* ─── Cards ─── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+/* ─── Buttons ─── */
+.btn {
+  padding: 8px 16px; border-radius: 8px; font-size: 13px; font-family: var(--sans);
+  font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); transition: background .15s, border-color .15s;
+}
+.btn:hover { background: var(--bg); }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: #244d34; }
+.btn-danger  { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-sm      { padding: 4px 10px; font-size: 12px; }
+
+/* ─── Table ─── */
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f3f2ee; padding: 9px 12px; text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; border-bottom: 1px solid var(--border); }
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafaf8; }
+
+/* ─── Badges ─── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.badge-ok    { background: #edf7f0; color: var(--accent);  border: 1px solid #c2dece; }
+.badge-low   { background: #fdf8ed; color: var(--amber);   border: 1px solid #f5ddb0; }
+.badge-out   { background: #fdf0ee; color: var(--red);     border: 1px solid #f0c4bd; }
+.badge-cat   { background: #eef2fa; color: var(--blue);    border: 1px solid #c8d6f0; font-size: 11px; padding: 2px 8px; }
+.trend-up    { color: var(--red);    font-size: 12px; font-weight: 600; }
+.trend-dn    { color: var(--accent2);font-size: 12px; font-weight: 600; }
+.trend-eq    { color: var(--faint);  font-size: 12px; }
+
+/* ─── Form ─── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-full  { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 8px 11px; font-size: 13px; font-family: var(--sans);
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text); transition: border-color .15s;
+}
+.form-group input:focus,
+.form-group select:focus { outline: none; border-color: var(--accent2); background: #fff; }
+.form-hint  { font-size: 11px; color: var(--faint); margin-top: 3px; }
+
+/* ─── Toolbar ─── */
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.toolbar input[type="text"] { flex: 1; min-width: 180px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: var(--sans); background: var(--surface); color: var(--text); }
+.toolbar input:focus { outline: none; border-color: var(--accent2); }
+.toolbar select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: var(--sans); background: var(--surface); color: var(--text); }
+
+/* ─── Alert list ─── */
+.alert-list { display: flex; flex-direction: column; }
+.alert-row  { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.alert-row:last-child { border-bottom: none; }
+
+/* ─── Mini bar chart ─── */
+.bar-list  { display: flex; flex-direction: column; gap: 8px; }
+.bar-row   { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.bar-lbl   { width: 90px; color: var(--muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; flex-shrink: 0; text-align: right; }
+.bar-track { flex: 1; height: 16px; background: var(--bg); border-radius: 4px; border: 1px solid var(--border); overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 4px; background: var(--accent2); transition: width .6s ease; }
+.bar-val   { width: 54px; color: var(--muted); flex-shrink: 0; text-align: right; }
+
+/* ─── User chip ─── */
+.user-chip { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; }
+.user-dot  { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
+
+/* ─── Toast ─── */
+#toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--text); color: #fff; border-radius: 10px; padding: 12px 18px;
+  font-size: 13px; max-width: 320px; opacity: 0; transform: translateY(8px);
+  transition: opacity .3s, transform .3s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: none; pointer-events: auto; }
+.toast.success { background: var(--accent); }
+.toast.error   { background: var(--red); }
+
+/* ─── Spinner ─── */
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 4px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Empty state ─── */
+.empty { text-align: center; padding: 48px 20px; color: var(--faint); font-size: 14px; }
+
+/* ─── History table compact ─── */
+.hist-table td, .hist-table th { padding: 7px 10px; }
+
+/* ─── Setup instructions ─── */
+.setup-step { display: flex; gap: 14px; margin-bottom: 18px; }
+.step-num   { min-width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.step-body  { flex: 1; }
+.step-body strong { font-weight: 600; display: block; margin-bottom: 2px; }
+.step-body p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.code-block { background: var(--text); color: #e4e2db; font-family: var(--mono); font-size: 12px; padding: 12px 14px; border-radius: 8px; margin-top: 8px; overflow-x: auto; line-height: 1.7; }
+
+/* ─── Responsive ─── */
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-full  { grid-column: 1; }
+  .conn-bar input { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div id="toast-wrap"></div>
+
+<div class="app-wrap">
+
+  <!-- ── Header ── -->
+  <header class="app-header">
+    <div class="header-left">
+      <h1>🏠 คลังของใช้ในบ้าน</h1>
+      <p id="last-sync-label">ยังไม่ได้เชื่อมต่อ</p>
+    </div>
+    <div class="header-right">
+      <div class="user-chip">
+        <span class="user-dot"></span>
+        <span id="username-display">ผู้ใช้</span>
+      </div>
+      <div id="conn-status" class="status-pill pill-wait">
+        <span class="dot"></span> รอเชื่อมต่อ
+      </div>
+      <button class="btn btn-sm" onclick="manualRefresh()">🔄 รีเฟรช</button>
+    </div>
+  </header>
+
+  <!-- ── Connection bar ── -->
+  <div class="conn-bar">
+    <div style="flex:1">
+      <label>Google Apps Script URL</label>
+      <input type="text" id="script-url" placeholder="https://script.google.com/macros/s/XXXX.../exec"
+             value="" oninput="saveSettings()">
+    </div>
+    <div>
+      <label>ชื่อของคุณ</label>
+      <input type="text" id="username-input" placeholder="เช่น สมชาย" style="width:130px"
+             value="" oninput="saveSettings(); document.getElementById('username-display').textContent=this.value||'ผู้ใช้'">
+    </div>
+    <div style="align-self:flex-end">
+      <button class="btn btn-primary" onclick="connectAndLoad()">เชื่อมต่อ</button>
+    </div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('list')">📦 รายการสินค้า</button>
+    <button class="tab-btn" onclick="switchTab('add')">➕ เพิ่ม / บันทึกซื้อ</button>
+    <button class="tab-btn" onclick="switchTab('history')">📋 ประวัติการซื้อ</button>
+    <button class="tab-btn" onclick="switchTab('setup')">⚙️ วิธีตั้งค่า</button>
+  </div>
+
+  <!-- ════════════════════════════ DASHBOARD ════════════════════════════ -->
+  <div class="tab-page active" id="page-dashboard">
+
+    <div class="metrics" id="metrics-row">
+      <div class="metric"><div class="metric-label">รายการทั้งหมด</div><div class="metric-value mv-blue" id="m-total">—</div></div>
+      <div class="metric"><div class="metric-label">เพียงพอ ✅</div><div class="metric-value mv-green" id="m-ok">—</div></div>
+      <div class="metric"><div class="metric-label">เหลือน้อย ⚠️</div><div class="metric-value mv-amber" id="m-low">—</div></div>
+      <div class="metric"><div class="metric-label">หมดแล้ว 🚨</div><div class="metric-value mv-red" id="m-out">—</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+      <div class="card">
+        <div class="card-title">🚨 แจ้งเตือนสต็อก</div>
+        <div class="alert-list" id="alert-list">
+          <div class="empty">ไม่มีการแจ้งเตือน</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⏱ ระยะเวลาใช้งาน (วัน/รอบ)</div>
+        <div class="bar-list" id="duration-chart">
+          <div class="empty">ยังไม่มีข้อมูล</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 สต็อกแยกตามประเภท</div>
+        <div class="bar-list" id="cat-chart">
+          <div class="empty">ยังไม่มีข้อมูล</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 แนวโน้มราคา (ก่อน → ล่าสุด)</div>
+        <div id="price-trend" style="display:flex;flex-direction:column;gap:8px">
+          <div class="empty">ยังไม่มีข้อมูล</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ LIST ════════════════════════════ -->
+  <div class="tab-page" id="page-list">
+    <div class="toolbar">
+      <input type="text" id="search-input" placeholder="🔍 ค้นหาชื่อสินค้า..." oninput="renderTable()">
+      <select id="filter-cat" onchange="renderTable()">
+        <option value="">ทุกประเภท</option>
+      </select>
+      <select id="filter-status" onchange="renderTable()">
+        <option value="">ทุกสถานะ</option>
+        <option value="หมด">หมด</option>
+        <option value="เหลือน้อย">เหลือน้อย</option>
+        <option value="เพียงพอ">เพียงพอ</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="switchTab('add')">+ เพิ่มรายการ</button>
+    </div>
+    <div class="table-wrap">
+      <table id="inv-table">
+        <thead>
+          <tr>
+            <th>ประเภท</th>
+            <th>รายการสินค้า</th>
+            <th>หน่วย</th>
+            <th>คงเหลือ</th>
+            <th>Min</th>
+            <th>ซื้อล่าสุด</th>
+            <th>ราคาก่อน</th>
+            <th>ราคาล่าสุด</th>
+            <th>วันก่อน</th>
+            <th>วันล่าสุด</th>
+            <th>ระยะใช้ (วัน)</th>
+            <th>แนวโน้ม</th>
+            <th>แหล่งซื้อ</th>
+            <th>สถานะ</th>
+            <th>แก้ไขโดย</th>
+            <th>การดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody id="inv-body">
+          <tr><td colspan="16" class="empty">กำลังโหลด...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ ADD / EDIT ════════════════════════════ -->
+  <div class="tab-page" id="page-add">
+    <div class="card">
+      <div class="card-title" id="form-title">➕ เพิ่มรายการใหม่ / บันทึกการซื้อ</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ประเภทสินค้า *</label>
+          <select id="f-cat">
+            <option value="">-- เลือกประเภท --</option>
+            <option>ห้องน้ำ</option>
+            <option>ครัว</option>
+            <option>ซักรีด</option>
+            <option>อาหารแห้ง</option>
+            <option>ของสด</option>
+            <option>เครื่องใช้ไฟฟ้า</option>
+            <option>อื่นๆ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ชื่อสินค้า / ของใช้ *</label>
+          <input type="text" id="f-name" placeholder="เช่น น้ำยาล้างจาน">
+          <span class="form-hint">ชื่อนี้เป็น Key หลัก ต้องไม่ซ้ำกัน</span>
+        </div>
+        <div class="form-group">
+          <label>หน่วย</label>
+          <select id="f-unit">
+            <option>ขวด</option><option>แพ็ค</option><option>ชิ้น</option>
+            <option>ถุง</option><option>กล่อง</option><option>ลิตร</option>
+            <option>กก.</option><option>กรัม</option><option>ม้วน</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>จำนวนคงเหลือในคลัง</label>
+          <input type="number" id="f-stock" placeholder="0" min="0" step="0.5">
+        </div>
+        <div class="form-group">
+          <label>จำนวนที่ซื้อมาเติม (ครั้งนี้)</label>
+          <input type="number" id="f-bought" placeholder="0" min="0" step="0.5">
+        </div>
+        <div class="form-group">
+          <label>Min Stock Alert</label>
+          <input type="number" id="f-min" placeholder="2" min="0" step="0.5">
+          <span class="form-hint">แจ้งเตือนเมื่อสต็อกต่ำกว่าค่านี้</span>
+        </div>
+        <div class="form-group">
+          <label>ราคาที่ซื้อครั้งก่อน (฿)</label>
+          <input type="number" id="f-price-prev" placeholder="0.00" min="0" step="0.5">
+        </div>
+        <div class="form-group">
+          <label>ราคาที่ซื้อครั้งล่าสุด (฿)</label>
+          <input type="number" id="f-price-last" placeholder="0.00" min="0" step="0.5">
+        </div>
+        <div class="form-group">
+          <label>วันที่ซื้อครั้งก่อน</label>
+          <input type="date" id="f-date-prev">
+        </div>
+        <div class="form-group">
+          <label>วันที่ซื้อครั้งล่าสุด</label>
+          <input type="date" id="f-date-last">
+        </div>
+        <div class="form-group form-full">
+          <label>แหล่งที่ซื้อ / หมายเหตุ</label>
+          <input type="text" id="f-note" placeholder="เช่น Lotus, 7-Eleven, Shopee, โปรลดราคา">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="save-btn" onclick="saveItem()">💾 บันทึก</button>
+        <button class="btn" onclick="clearForm()">ล้างฟอร์ม</button>
+        <button class="btn" id="cancel-edit-btn" style="display:none" onclick="cancelEdit()">ยกเลิกแก้ไข</button>
+      </div>
+    </div>
+    <!-- computed preview -->
+    <div class="card" style="border-left:3px solid var(--accent);border-radius:0 var(--radius-lg) var(--radius-lg) 0">
+      <div class="card-title" style="font-size:13px;color:var(--muted)">📌 ข้อมูลที่ระบบคำนวณให้อัตโนมัติ</div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted)">
+        <span>ระยะเวลาใช้งาน: <strong id="prev-days" style="color:var(--text)">—</strong> วัน</span>
+        <span>แนวโน้มราคา: <strong id="prev-trend" style="color:var(--text)">—</strong></span>
+        <span>สถานะสต็อก: <strong id="prev-status" style="color:var(--text)">—</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ HISTORY ════════════════════════════ -->
+  <div class="tab-page" id="page-history">
+    <div class="toolbar">
+      <input type="text" id="hist-search" placeholder="🔍 ค้นหาสินค้า..." oninput="renderHistory()">
+      <button class="btn btn-sm" onclick="loadHistory()">🔄 โหลดประวัติ</button>
+    </div>
+    <div class="table-wrap">
+      <table class="hist-table">
+        <thead>
+          <tr>
+            <th>รายการสินค้า</th><th>ประเภท</th><th>จำนวนซื้อ</th>
+            <th>หน่วย</th><th>ราคา (฿)</th><th>แหล่งซื้อ</th>
+            <th>วันที่</th><th>บันทึกโดย</th>
+          </tr>
+        </thead>
+        <tbody id="hist-body">
+          <tr><td colspan="8" class="empty">กดปุ่ม "โหลดประวัติ" เพื่อดูข้อมูล</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ SETUP ════════════════════════════ -->
+  <div class="tab-page" id="page-setup">
+    <div class="card">
+      <div class="card-title">⚙️ วิธีตั้งค่าระบบ (ทำครั้งเดียว)</div>
+
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <strong>สร้าง Google Sheet ใหม่</strong>
+          <p>เปิด <a href="https://sheets.google.com" target="_blank">sheets.google.com</a> → สร้าง Spreadsheet ใหม่ → ตั้งชื่อตามต้องการ (Sheet จะถูกสร้างอัตโนมัติเมื่อบันทึกครั้งแรก)</p>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <strong>เปิด Apps Script</strong>
+          <p>ใน Google Sheets → เมนู Extensions → Apps Script → ลบโค้ดเดิมออกทั้งหมด → วางโค้ดจากไฟล์ <code>Code.gs</code> ที่ได้รับ</p>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <strong>Deploy เป็น Web App</strong>
+          <p>คลิก Deploy → New deployment → เลือก Type เป็น Web App</p>
+          <div class="code-block">Execute as: <span style="color:#a8d8a8">Me</span>
+Who has access: <span style="color:#a8d8a8">Anyone</span>   ← สำคัญมาก!
+→ กด Deploy → Copy Web App URL</div>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <strong>ใส่ URL ในแอป + แชร์ให้ทีม</strong>
+          <p>วาง URL ที่ได้ในช่อง "Google Apps Script URL" ด้านบน → กด "เชื่อมต่อ" → แชร์ URL ของหน้าเว็บนี้ให้ทีม (ทุกคนใช้ Apps Script URL เดียวกัน)</p>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <strong>Host ไฟล์ index.html ฟรี (เพื่อแชร์ URL)</strong>
+          <p>อัปโหลดไฟล์ <code>index.html</code> ขึ้น GitHub Pages หรือ Netlify Drop (ลาก-วางไฟล์) ก็ได้ URL ถาวรทันที</p>
+          <div class="code-block"># GitHub Pages (ฟรี)
+1. สร้าง repo ใหม่ที่ github.com
+2. อัปโหลด index.html
+3. Settings → Pages → Deploy from main branch
+→ ได้ URL: https://username.github.io/repo-name/
+
+# Netlify Drop (ง่ายที่สุด — ลากไฟล์วาง)
+→ https://app.netlify.com/drop</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card" style="background:#fdf8ed;border-color:#f5ddb0">
+      <div class="card-title" style="color:var(--amber)">⚠️ หมายเหตุสำคัญเรื่อง Apps Script URL</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8">
+        เมื่อแก้ไขโค้ด Apps Script ต้อง <strong>Deploy ใหม่เสมอ</strong> (New Deployment) และนำ URL ใหม่มาใส่<br>
+        URL เดิมจะยังใช้งานได้ แต่จะไม่อัปเดตตามโค้ดใหม่<br>
+        การ Redeploy โดยใช้ "Manage deployments" → แก้ไข version เดิม จะได้ URL เดิมและโค้ดใหม่
+      </p>
+    </div>
+  </div>
+
+</div><!-- end app-wrap -->
+
+<script>
+// ════════════════════════════════════════════════════════
+//  CONFIG & STATE
+// ════════════════════════════════════════════════════════
+let SCRIPT_URL  = localStorage.getItem("inv_url")  || "";
+let USERNAME    = localStorage.getItem("inv_user") || "ไม่ระบุ";
+let inventory   = [];   // master data array
+let historyData = [];
+let pollTimer   = null;
+let editMode    = false;
+let editName    = "";
+
+const POLL_INTERVAL = 10000; // 10 วินาที
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+window.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("script-url").value    = SCRIPT_URL;
+  document.getElementById("username-input").value = USERNAME;
+  document.getElementById("username-display").textContent = USERNAME || "ผู้ใช้";
+
+  // คำนวณ preview realtime ในฟอร์ม
+  ["f-stock","f-min","f-price-prev","f-price-last","f-date-prev","f-date-last"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updateFormPreview);
+  });
+
+  if (SCRIPT_URL) connectAndLoad();
+});
+
+function saveSettings() {
+  SCRIPT_URL = document.getElementById("script-url").value.trim();
+  USERNAME   = document.getElementById("username-input").value.trim() || "ไม่ระบุ";
+  localStorage.setItem("inv_url",  SCRIPT_URL);
+  localStorage.setItem("inv_user", USERNAME);
+}
+
+// ════════════════════════════════════════════════════════
+//  CONNECTION & POLLING
+// ════════════════════════════════════════════════════════
+function connectAndLoad() {
+  saveSettings();
+  if (!SCRIPT_URL) { showToast("กรุณาใส่ Apps Script URL ก่อน", "error"); return; }
+  setStatus("wait", "กำลังเชื่อมต่อ...");
+  fetchInventory().then(() => {
+    startPolling();
+  });
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(fetchInventory, POLL_INTERVAL);
+}
+
+async function fetchInventory() {
+  if (!SCRIPT_URL) return;
+  try {
+    const url  = SCRIPT_URL + "?action=getAll&t=" + Date.now();
+    const resp = await fetch(url);
+    const json = await resp.json();
+    if (json.status !== "ok") throw new Error(json.message || "Error");
+    inventory = json.data || [];
+    setStatus("ok", "เชื่อมต่อแล้ว");
+    document.getElementById("last-sync-label").textContent =
+      "อัปเดตล่าสุด: " + new Date().toLocaleTimeString("th-TH");
+    updateDashboard();
+    renderTable();
+    populateCatFilter();
+  } catch (err) {
+    setStatus("err", "เชื่อมต่อไม่ได้: " + err.message);
+  }
+}
+
+async function manualRefresh() {
+  await fetchInventory();
+  showToast("รีเฟรชเรียบร้อย", "success");
+}
+
+async function loadHistory() {
+  if (!SCRIPT_URL) { showToast("ยังไม่ได้เชื่อมต่อ", "error"); return; }
+  try {
+    const url  = SCRIPT_URL + "?action=getHistory&t=" + Date.now();
+    const resp = await fetch(url);
+    const json = await resp.json();
+    historyData = json.data || [];
+    renderHistory();
+  } catch (err) {
+    showToast("โหลดประวัติไม่สำเร็จ", "error");
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  SAVE / DELETE
+// ════════════════════════════════════════════════════════
+async function saveItem() {
+  if (!SCRIPT_URL) { showToast("ยังไม่ได้เชื่อมต่อ", "error"); return; }
+  const cat   = document.getElementById("f-cat").value;
+  const name  = document.getElementById("f-name").value.trim();
+  if (!name) { showToast("กรุณาใส่ชื่อสินค้า", "error"); return; }
+
+  const btn = document.getElementById("save-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> กำลังบันทึก...';
+
+  const payload = {
+    action: "upsert",
+    data: {
+      "ประเภท"            : cat,
+      "รายการสินค้า"      : name,
+      "หน่วย"             : document.getElementById("f-unit").value,
+      "จำนวนคงเหลือ"      : parseFloat(document.getElementById("f-stock").value)     || 0,
+      "Min Alert"         : parseFloat(document.getElementById("f-min").value)        || 0,
+      "ซื้อล่าสุด(จำนวน)" : parseFloat(document.getElementById("f-bought").value)    || 0,
+      "ราคาครั้งก่อน"     : parseFloat(document.getElementById("f-price-prev").value) || 0,
+      "ราคาล่าสุด"        : parseFloat(document.getElementById("f-price-last").value) || 0,
+      "วันที่ก่อนหน้า"     : document.getElementById("f-date-prev").value,
+      "วันที่ล่าสุด"      : document.getElementById("f-date-last").value,
+      "แหล่งที่ซื้อ"      : document.getElementById("f-note").value,
+      "updatedBy"         : USERNAME,
+    }
+  };
+
+  try {
+    const resp = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body:   JSON.stringify(payload),
+    });
+    const json = await resp.json();
+    if (json.status !== "ok") throw new Error(json.message);
+    showToast("บันทึกเรียบร้อย! 🎉", "success");
+    clearForm();
+    cancelEdit();
+    await fetchInventory();
+    switchTab("list");
+  } catch (err) {
+    showToast("บันทึกไม่สำเร็จ: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "💾 บันทึก";
+  }
+}
+
+async function deleteItem(name) {
+  if (!confirm(`ลบ "${name}" ออกจากคลัง?`)) return;
+  if (!SCRIPT_URL) { showToast("ยังไม่ได้เชื่อมต่อ", "error"); return; }
+  try {
+    const resp = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "delete", name }),
+    });
+    const json = await resp.json();
+    if (json.status !== "ok") throw new Error(json.message);
+    showToast(`ลบ "${name}" แล้ว`, "success");
+    await fetchInventory();
+  } catch (err) {
+    showToast("ลบไม่สำเร็จ: " + err.message, "error");
+  }
+}
+
+function editItem(name) {
+  const item = inventory.find(i => i["รายการสินค้า"] === name);
+  if (!item) return;
+  editMode = true;
+  editName = name;
+  document.getElementById("form-title").textContent = "✏️ แก้ไขรายการ: " + name;
+  document.getElementById("cancel-edit-btn").style.display = "inline-flex";
+  document.getElementById("f-cat").value        = item["ประเภท"]           || "";
+  document.getElementById("f-name").value       = item["รายการสินค้า"]     || "";
+  document.getElementById("f-unit").value       = item["หน่วย"]            || "ขวด";
+  document.getElementById("f-stock").value      = item["จำนวนคงเหลือ"]     || "";
+  document.getElementById("f-min").value        = item["Min Alert"]        || "";
+  document.getElementById("f-bought").value     = item["ซื้อล่าสุด(จำนวน)"] || "";
+  document.getElementById("f-price-prev").value = item["ราคาครั้งก่อน"]   || "";
+  document.getElementById("f-price-last").value = item["ราคาล่าสุด"]       || "";
+  document.getElementById("f-date-prev").value  = item["วันที่ก่อนหน้า"]   || "";
+  document.getElementById("f-date-last").value  = item["วันที่ล่าสุด"]     || "";
+  document.getElementById("f-note").value       = item["แหล่งที่ซื้อ"]     || "";
+  updateFormPreview();
+  switchTab("add");
+}
+
+function cancelEdit() {
+  editMode = false; editName = "";
+  document.getElementById("form-title").textContent = "➕ เพิ่มรายการใหม่ / บันทึกการซื้อ";
+  document.getElementById("cancel-edit-btn").style.display = "none";
+}
+
+function clearForm() {
+  ["f-name","f-stock","f-bought","f-min","f-price-prev","f-price-last","f-date-prev","f-date-last","f-note"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("f-cat").value = "";
+  updateFormPreview();
+}
+
+// ════════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════════
+function updateDashboard() {
+  const total = inventory.length;
+  const ok    = inventory.filter(i => i["สถานะ"] === "เพียงพอ").length;
+  const low   = inventory.filter(i => i["สถานะ"] === "เหลือน้อย").length;
+  const out   = inventory.filter(i => i["สถานะ"] === "หมด").length;
+
+  document.getElementById("m-total").textContent = total;
+  document.getElementById("m-ok").textContent    = ok;
+  document.getElementById("m-low").textContent   = low;
+  document.getElementById("m-out").textContent   = out;
+
+  // Alert list
+  const alerts = inventory.filter(i => i["สถานะ"] !== "เพียงพอ");
+  const al = document.getElementById("alert-list");
+  if (!alerts.length) {
+    al.innerHTML = '<div class="empty">✅ สต็อกทุกรายการเพียงพอ</div>';
+  } else {
+    al.innerHTML = alerts.map(i => `
+      <div class="alert-row">
+        <span class="badge ${i["สถานะ"]==="หมด"?"badge-out":"badge-low"}">${i["สถานะ"]}</span>
+        <span style="flex:1;font-size:13px">${i["รายการสินค้า"]}</span>
+        <span style="font-size:12px;color:var(--faint)">${i["จำนวนคงเหลือ"]} ${i["หน่วย"]}</span>
+      </div>`).join("");
+  }
+
+  // Duration bar chart (top 6 by days)
+  const withDays = inventory.filter(i => parseFloat(i["ระยะใช้งาน(วัน)"]) > 0)
+    .sort((a,b) => b["ระยะใช้งาน(วัน)"] - a["ระยะใช้งาน(วัน)"]).slice(0, 6);
+  const maxDays = Math.max(...withDays.map(i => parseFloat(i["ระยะใช้งาน(วัน)"]) || 0), 1);
+  const dc = document.getElementById("duration-chart");
+  dc.innerHTML = withDays.length ? withDays.map(i => {
+    const d = parseFloat(i["ระยะใช้งาน(วัน)"]) || 0;
+    return `<div class="bar-row">
+      <span class="bar-lbl">${i["รายการสินค้า"]}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(d/maxDays*100)}%"></div></div>
+      <span class="bar-val">~${d} วัน</span>
+    </div>`;
+  }).join("") : '<div class="empty">ยังไม่มีข้อมูล</div>';
+
+  // Category bar chart
+  const catCount = {};
+  inventory.forEach(i => { catCount[i["ประเภท"]] = (catCount[i["ประเภท"]]||0)+1; });
+  const catEntries = Object.entries(catCount).sort((a,b)=>b[1]-a[1]);
+  const maxCat = Math.max(...catEntries.map(e=>e[1]), 1);
+  document.getElementById("cat-chart").innerHTML = catEntries.length ? catEntries.map(([cat, cnt]) => `
+    <div class="bar-row">
+      <span class="bar-lbl">${cat}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt/maxCat*100)}%;background:#1a4f8a"></div></div>
+      <span class="bar-val">${cnt} รายการ</span>
+    </div>`).join("") : '<div class="empty">ยังไม่มีข้อมูล</div>';
+
+  // Price trend
+  const pt = document.getElementById("price-trend");
+  const withPrice = inventory.filter(i => parseFloat(i["ราคาครั้งก่อน"])>0 || parseFloat(i["ราคาล่าสุด"])>0).slice(0, 6);
+  pt.innerHTML = withPrice.length ? withPrice.map(i => {
+    const pp = parseFloat(i["ราคาครั้งก่อน"])||0;
+    const pl = parseFloat(i["ราคาล่าสุด"])||0;
+    const tr = i["แนวโน้มราคา"] || (pl>pp?"↑ ขึ้น":pl<pp?"↓ ลง":"→ คงที่");
+    const cls = tr.includes("ขึ้น")?"trend-up":tr.includes("ลง")?"trend-dn":"trend-eq";
+    return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)">
+      <span style="color:var(--muted)">${i["รายการสินค้า"]}</span>
+      <span>${pp} → ${pl} ฿ <span class="${cls}">${tr}</span></span>
+    </div>`;
+  }).join("") : '<div class="empty">ยังไม่มีข้อมูล</div>';
+}
+
+// ════════════════════════════════════════════════════════
+//  TABLE
+// ════════════════════════════════════════════════════════
+function populateCatFilter() {
+  const cats = [...new Set(inventory.map(i=>i["ประเภท"]).filter(Boolean))].sort();
+  const sel  = document.getElementById("filter-cat");
+  const cur  = sel.value;
+  sel.innerHTML = '<option value="">ทุกประเภท</option>' + cats.map(c=>`<option ${c===cur?"selected":""}>${c}</option>`).join("");
+}
+
+function renderTable() {
+  const q   = (document.getElementById("search-input").value||"").toLowerCase();
+  const cat = document.getElementById("filter-cat").value;
+  const st  = document.getElementById("filter-status").value;
+
+  const rows = inventory.filter(i => {
+    const matchQ  = !q   || i["รายการสินค้า"].toLowerCase().includes(q) || (i["ประเภท"]||"").toLowerCase().includes(q) || (i["แหล่งที่ซื้อ"]||"").toLowerCase().includes(q);
+    const matchC  = !cat || i["ประเภท"] === cat;
+    const matchSt = !st  || i["สถานะ"]  === st;
+    return matchQ && matchC && matchSt;
+  });
+
+  const body = document.getElementById("inv-body");
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="16" class="empty">ไม่พบรายการ</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = rows.map(i => {
+    const statusCls = i["สถานะ"]==="หมด"?"badge-out":i["สถานะ"]==="เหลือน้อย"?"badge-low":"badge-ok";
+    const trendCls  = (i["แนวโน้มราคา"]||"").includes("ขึ้น")?"trend-up":(i["แนวโน้มราคา"]||"").includes("ลง")?"trend-dn":"trend-eq";
+    const name = i["รายการสินค้า"];
+    return `<tr>
+      <td><span class="badge badge-cat">${i["ประเภท"]||""}</span></td>
+      <td style="font-weight:500">${name}</td>
+      <td style="color:var(--muted)">${i["หน่วย"]||""}</td>
+      <td style="font-weight:600;font-family:var(--mono)">${i["จำนวนคงเหลือ"]||0}</td>
+      <td style="color:var(--muted)">${i["Min Alert"]||0}</td>
+      <td>${i["ซื้อล่าสุด(จำนวน)"]||0} ${i["หน่วย"]||""}</td>
+      <td style="color:var(--muted)">${i["ราคาครั้งก่อน"]||"—"}</td>
+      <td style="font-weight:500">${i["ราคาล่าสุด"]||"—"}</td>
+      <td style="color:var(--faint);font-size:12px">${i["วันที่ก่อนหน้า"]||"—"}</td>
+      <td style="color:var(--faint);font-size:12px">${i["วันที่ล่าสุด"]||"—"}</td>
+      <td style="color:var(--blue);font-weight:500">${i["ระยะใช้งาน(วัน)"]||"—"}</td>
+      <td><span class="${trendCls}">${i["แนวโน้มราคา"]||"—"}</span></td>
+      <td style="color:var(--muted);font-size:12px">${i["แหล่งที่ซื้อ"]||"—"}</td>
+      <td><span class="badge ${statusCls}">${i["สถานะ"]||"—"}</span></td>
+      <td style="font-size:12px;color:var(--faint)">${i["แก้ไขล่าสุดโดย"]||"—"}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" onclick="editItem('${name.replace(/'/g,"\\'")}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteItem('${name.replace(/'/g,"\\'")}')">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+// ════════════════════════════════════════════════════════
+//  HISTORY
+// ════════════════════════════════════════════════════════
+function renderHistory() {
+  const q    = (document.getElementById("hist-search").value||"").toLowerCase();
+  const rows = historyData.filter(h => !q || h.name.toLowerCase().includes(q));
+  const body = document.getElementById("hist-body");
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="8" class="empty">ไม่พบประวัติ</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(h => `<tr>
+    <td style="font-weight:500">${h.name}</td>
+    <td><span class="badge badge-cat">${h.category||""}</span></td>
+    <td style="font-family:var(--mono)">${h.bought||0}</td>
+    <td>${h.unit||""}</td>
+    <td style="font-family:var(--mono)">${h.price||"—"}</td>
+    <td style="color:var(--muted)">${h.source||"—"}</td>
+    <td style="color:var(--faint)">${h.date||"—"}</td>
+    <td style="color:var(--faint)">${h.by||"—"}</td>
+  </tr>`).join("");
+}
+
+// ════════════════════════════════════════════════════════
+//  FORM PREVIEW
+// ════════════════════════════════════════════════════════
+function updateFormPreview() {
+  const pp = parseFloat(document.getElementById("f-price-prev").value)||0;
+  const pl = parseFloat(document.getElementById("f-price-last").value)||0;
+  const dp = document.getElementById("f-date-prev").value;
+  const dl = document.getElementById("f-date-last").value;
+  const stock = parseFloat(document.getElementById("f-stock").value)||0;
+  const minA  = parseFloat(document.getElementById("f-min").value)||0;
+
+  let days = "—";
+  if (dp && dl) {
+    days = Math.round((new Date(dl) - new Date(dp)) / 86400000) + " วัน";
+  }
+  const trend  = pl>pp?"↑ ขึ้น":pl<pp?"↓ ลง":"→ คงที่";
+  const status = stock===0?"หมด":stock<=minA?"เหลือน้อย":"เพียงพอ";
+
+  document.getElementById("prev-days").textContent   = days;
+  document.getElementById("prev-trend").textContent  = trend;
+  document.getElementById("prev-status").textContent = status;
+}
+
+// ════════════════════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+  const tab = document.querySelector(`.tab-btn[onclick*="${name}"]`);
+  if (tab) tab.classList.add("active");
+  document.getElementById("page-" + name).classList.add("active");
+  if (name === "list") renderTable();
+}
+
+function setStatus(type, msg) {
+  const el = document.getElementById("conn-status");
+  el.className = "status-pill " + (type==="ok"?"pill-ok":type==="err"?"pill-err":"pill-wait");
+  el.innerHTML = `<span class="dot"></span> ${msg}`;
+}
+
+let toastTimer = null;
+function showToast(msg, type = "") {
+  const wrap  = document.getElementById("toast-wrap");
+  const toast = document.createElement("div");
+  toast.className = "toast " + type;
+  toast.textContent = msg;
+  wrap.appendChild(toast);
+  requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add("show")));
+  setTimeout(() => {
+    toast.classList.remove("show");
+    setTimeout(() => toast.remove(), 400);
+  }, 3000);
+}
+</script>
+</body>
+</html>
